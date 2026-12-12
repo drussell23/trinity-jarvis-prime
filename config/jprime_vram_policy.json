@@ -1,0 +1,20 @@
+{
+  "_doc": "Host-safe VRAM policy for J-Prime and every GPU job that takes its lease (jarvis_prime/engine/vram_policy.py). All MiB. Each key can be overridden by the env var named in vram_policy.ENV_OVERRIDES.",
+  "host_profile": "auto",
+  "wddm_floor_mib": 1024,
+  "host_shared_reserve_mib": 5120,
+  "stream_display_reserve_mib": 1024,
+  "stream_processes": ["sunshine", "sunshinesvc"],
+  "min_ctx_per_slot": 16384,
+  "target_ctx_per_slot": 32768,
+  "max_slots": 3,
+  "kv_ladder": ["q8_0", "q4_0"],
+  "shed_order": ["slots", "kv", "mtp", "model"],
+  "model_ladder": [],
+  "default_draft_overhead_mib": 1600,
+  "post_load_tolerance_mib": 256,
+  "max_post_load_retries": 2,
+  "lease_watch_poll_s": 2.0,
+  "lease_breach_grace_s": 6.0,
+  "lease_on_breach": "terminate"
+}

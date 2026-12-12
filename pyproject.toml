@@ -1,0 +1,173 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-prime"
+version = "0.6.0"
+description = "Specialized PRIME models for JARVIS AI Assistant"
+authors = [
+    {name = "Derek Russell", email = "derek@example.com"}
+]
+readme = "README.md"
+license = {text = "Proprietary"}
+requires-python = ">=3.9"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: Other/Proprietary License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Core LLM framework
+    "torch>=2.1.0",
+    "transformers>=4.35.0",
+
+    # Efficient fine-tuning
+    "peft>=0.7.0",  # LoRA, QLoRA
+    "bitsandbytes>=0.41.0",  # 4-bit/8-bit quantization
+    "accelerate>=0.25.0",  # Distributed training
+
+    # Data processing
+    "datasets>=2.15.0",
+    "tokenizers>=0.15.0",
+
+    # Utilities
+    "safetensors>=0.4.0",
+    "sentencepiece>=0.1.99",
+    "protobuf>=3.20.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.65.0",
+]
+
+[project.optional-dependencies]
+# GCP Training (32GB Spot VM)
+training = [
+    "jarvis-reactor>=1.0.0",  # Training engine (the reactor-core repo's package; "reactor-core" names nothing)
+    "redis>=4.2.0",  # experience streaming to Reactor (core/reactor_core_bridge.py; redis.asyncio is 4.2+)
+    "trl>=0.7.0",  # DPO, RLHF, PPO
+    "wandb>=0.16.0",  # Experiment tracking
+    "tensorboard>=2.15.0",  # Visualization
+]
+
+# Multi-modal (Vision + Language)
+multimodal = [
+    "torchvision>=0.16.0",
+    "pillow>=10.0.0",
+]
+
+# Fast inference (M1 Mac 16GB)
+fast_inference = [
+    "vllm>=0.2.7",  # Ultra-fast inference
+    "llama-cpp-python>=0.2.0",  # GGML/GGUF for CPU/M1
+    "auto-gptq>=0.5.0",  # GPTQ quantization
+]
+
+# LLM applications
+applications = [
+    "langchain>=0.1.0",  # LLM chains
+    "chromadb>=1.3.6",  # continual-learning vector memory (models/continual_learning_system.py)
+    "faiss-cpu>=1.13.0",  # continual-learning similarity index (same)
+    "llama-index>=0.9.0",  # RAG framework
+]
+
+# Cloud providers: the inference fallback and its token accounting
+# (core/unified_inference.py, core/jarvis_prime_bridge.py, models/prime_model.py,
+# core/reasoning_engine.py)
+providers = [
+    "anthropic>=0.75.0",
+    "tiktoken>=0.12.0",
+]
+
+# LLM tracing (core/observability_bridge.py). The bridge is written against
+# the v2 client API (Langfuse.trace(...)); v3 replaced it with OpenTelemetry
+# spans and has no .trace(), so <3 is the API this code actually calls.
+observability = [
+    "langfuse>=2.0.0,<3",
+]
+
+# NVIDIA GPU telemetry (core/vram_pressure_monitor.py; nvidia-ml-py is the
+# maintained distribution of the `pynvml` module)
+nvidia = [
+    "nvidia-ml-py>=12.0.0",
+]
+
+# Speed optimizations
+speed = [
+    "flash-attn>=2.3.0",  # Faster attention (requires CUDA)
+]
+
+# Development tools
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "black>=23.7.0",
+    "isort>=5.12.0",
+    "mypy>=1.4.0",
+    "ruff>=0.0.280",
+]
+
+# Full installation (GCP VM)
+gcp = [
+    "jarvis-prime[training,multimodal,applications,providers,observability,nvidia,speed]",
+]
+
+# M1 Mac installation (lightweight)
+local = [
+    "jarvis-prime[fast_inference,applications,providers,observability]",
+]
+
+# Everything
+all = [
+    "jarvis-prime[training,multimodal,fast_inference,applications,providers,observability,nvidia,speed,dev]",
+]
+
+[project.urls]
+Homepage = "https://github.com/drussell23/jarvis-prime"
+Repository = "https://github.com/drussell23/jarvis-prime"
+Documentation = "https://github.com/drussell23/jarvis-prime#readme"
+"Bug Tracker" = "https://github.com/drussell23/jarvis-prime/issues"
+"Reactor Core" = "https://github.com/drussell23/reactor-core"
+"JARVIS" = "https://github.com/drussell23/JARVIS-AI-Agent"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jarvis_prime*"]
+
+[tool.setuptools.package-data]
+jarvis_prime = ["py.typed", "configs/*.yaml", "tiny_prime/config/*.yaml"]
+
+[tool.black]
+line-length = 100
+target-version = ['py39', 'py310', 'py311']
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+env = [
+    "TRANSFORMERS_NO_TF=1",
+]
